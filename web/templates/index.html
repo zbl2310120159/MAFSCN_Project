@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAFSCN - 景区智能推荐系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<!-- ============================================================
+     视频背景区（Hero）
+     ============================================================ -->
+<section class="hero" id="heroSection">
+    <video
+        id="bgVideo"
+        class="bg-video"
+        autoplay
+        muted
+        loop
+        playsinline
+    >
+        <source src="{{ url_for('serve_video', filename='video.mp4') }}" type="video/mp4">
+    </video>
+    <div class="hero-overlay" id="heroOverlay"></div>
+
+    <div class="hero-content" id="heroContent">
+        <header class="header">
+            <div class="title-badge">AI · 智能旅游推荐</div>
+            <h1 class="main-title">
+                <span class="title-char" style="animation-delay:0s">领</span>
+                <span class="title-char" style="animation-delay:0.05s">略</span>
+                <span class="title-char" style="animation-delay:0.1s">祖</span>
+                <span class="title-char" style="animation-delay:0.15s">国</span>
+                <span class="title-char" style="animation-delay:0.2s">大</span>
+                <span class="title-char" style="animation-delay:0.25s">好</span>
+                <span class="title-char" style="animation-delay:0.3s">河</span>
+                <span class="title-char" style="animation-delay:0.35s">山</span>
+            </h1>
+            <p class="subtitle">景区评论情感分析 · 智能推荐系统</p>
+            <div class="title-divider">
+                <span class="divider-line"></span>
+                <span class="divider-diamond">◇</span>
+                <span class="divider-line"></span>
+            </div>
+        </header>
+
+        <section class="search-section">
+            <div class="search-box">
+                <span class="search-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="请输入您的需求，如：想看自然风光、亲子游、历史文化..."
+                    autocomplete="off"
+                />
+                <button class="search-btn" id="searchBtn">
+                    <span class="btn-text">智能推荐</span>
+                    <span class="btn-glow"></span>
+                </button>
+            </div>
+            <div class="search-hints">
+                <span class="hint-label">热门推荐：</span>
+                <button class="hint-tag" data-hint="自然风光">🏔️ 自然风光</button>
+                <button class="hint-tag" data-hint="历史文化">🏛️ 历史文化</button>
+                <button class="hint-tag" data-hint="亲子游玩">🎡 亲子游玩</button>
+                <button class="hint-tag" data-hint="网红打卡">📸 网红打卡</button>
+            </div>
+        </section>
+    </div>
+</section>
+
+<!-- ============================================================
+     结果卡片层
+     ============================================================ -->
+<div class="results-overlay" id="resultsOverlay">
+    <div class="results-container" id="resultsContainer">
+        <button class="results-close-btn" id="closeResults">✕</button>
+
+        <div class="results-title" id="resultsTitle">
+            <span class="results-title-icon">🌟</span>
+            为您推荐
+            <span class="results-title-sub">基于您的需求分析</span>
+        </div>
+
+        <div class="cards-container" id="cardsContainer">
+            <!-- 第三名（左） -->
+            <div class="result-card" id="cardLeft">
+                <div class="card-bg" id="cardBgLeft"></div>
+                <div class="card-badge card-badge-3">#3</div>
+                <div class="card-content">
+                    <h2 class="card-name" id="cardNameLeft">--</h2>
+                    <div class="card-info">
+                        <div class="card-info-item"><span class="card-info-icon">📍</span><span class="card-info-text" id="cardAddressLeft">--</span></div>
+                        <div class="card-info-item"><span class="card-info-icon">🎫</span><span class="card-info-text" id="cardPriceLeft">--</span></div>
+                    </div>
+                    <p class="card-reason" id="cardReasonLeft">--</p>
+                    <div class="card-actions">
+                        <div class="card-confidence"><span class="confidence-text" id="cardConfLeft">--</span></div>
+                        <a class="card-detail-btn" id="detailBtnLeft" href="javascript:void(0)">详情 ▸</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二名（右） -->
+            <div class="result-card" id="cardRight">
+                <div class="card-bg" id="cardBgRight"></div>
+                <div class="card-badge card-badge-2">#2</div>
+                <div class="card-content">
+                    <h2 class="card-name" id="cardNameRight">--</h2>
+                    <div class="card-info">
+                        <div class="card-info-item"><span class="card-info-icon">📍</span><span class="card-info-text" id="cardAddressRight">--</span></div>
+                        <div class="card-info-item"><span class="card-info-icon">🎫</span><span class="card-info-text" id="cardPriceRight">--</span></div>
+                    </div>
+                    <p class="card-reason" id="cardReasonRight">--</p>
+                    <div class="card-actions">
+                        <div class="card-confidence"><span class="confidence-text" id="cardConfRight">--</span></div>
+                        <a class="card-detail-btn" id="detailBtnRight" href="javascript:void(0)">详情 ▸</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第一名（中） -->
+            <div class="result-card" id="cardCenter">
+                <div class="card-bg" id="cardBgCenter"></div>
+                <div class="card-badge card-badge-1">🏆 #1</div>
+                <div class="card-content">
+                    <h2 class="card-name" id="cardNameCenter">--</h2>
+                    <div class="card-info">
+                        <div class="card-info-item"><span class="card-info-icon">📍</span><span class="card-info-text" id="cardAddressCenter">--</span></div>
+                        <div class="card-info-item"><span class="card-info-icon">🎫</span><span class="card-info-text" id="cardPriceCenter">--</span></div>
+                    </div>
+                    <p class="card-reason" id="cardReasonCenter">--</p>
+                    <div class="card-actions">
+                        <div class="card-confidence"><span class="confidence-text" id="cardConfCenter">--</span></div>
+                        <a class="card-detail-btn" id="detailBtnCenter" href="javascript:void(0)">详情 ▸</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+// ============================================================
+// 粒子背景动画
+// ============================================================
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+    constructor() {
+        this.reset();
+    }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.4;
+        this.speedY = (Math.random() - 0.5) * 0.4;
+        this.opacity = Math.random() * 0.2 + 0.05;
+        this.life = 0;
+        this.maxLife = Math.random() * 400 + 200;
+    }
+    update() { this.x += this.speedX; this.y += this.speedY; this.life++;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height || this.life > this.maxLife) this.reset();
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(180, 150, 120, ${this.opacity * (1 - this.life / this.maxLife)})`;
+        ctx.fill();
+    }
+}
+for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.strokeStyle = `rgba(180, 150, 120, ${0.03 * (1 - dist / 120)})`;
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ============================================================
+// 搜索框交互
+// ============================================================
+const searchInput = document.getElementById('searchInput');
+const searchBox = document.querySelector('.search-box');
+
+searchInput.addEventListener('focus', () => searchBox.classList.add('focused'));
+searchInput.addEventListener('blur', () => searchBox.classList.remove('focused'));
+
+document.querySelectorAll('.hint-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+        searchInput.value = tag.dataset.hint;
+        searchInput.focus();
+    });
+});
+
+// ============================================================
+// 推荐结果：搜索 + 卡片弹出动画
+// ============================================================
+const searchBtn = document.getElementById('searchBtn');
+const resultsOverlay = document.getElementById('resultsOverlay');
+const resultsContainer = document.getElementById('resultsContainer');
+const closeBtn = document.getElementById('closeResults');
+
+const cardLeft = document.getElementById('cardLeft');
+const cardRight = document.getElementById('cardRight');
+const cardCenter = document.getElementById('cardCenter');
+
+const cardDefs = [
+    { key: 'left', el: cardLeft, bgEl: document.getElementById('cardBgLeft'),
+      nameEl: document.getElementById('cardNameLeft'), addrEl: document.getElementById('cardAddressLeft'),
+      priceEl: document.getElementById('cardPriceLeft'), reasonEl: document.getElementById('cardReasonLeft'),
+      confEl: document.getElementById('cardConfLeft'), btnEl: document.getElementById('detailBtnLeft') },
+    { key: 'right', el: cardRight, bgEl: document.getElementById('cardBgRight'),
+      nameEl: document.getElementById('cardNameRight'), addrEl: document.getElementById('cardAddressRight'),
+      priceEl: document.getElementById('cardPriceRight'), reasonEl: document.getElementById('cardReasonRight'),
+      confEl: document.getElementById('cardConfRight'), btnEl: document.getElementById('detailBtnRight') },
+    { key: 'center', el: cardCenter, bgEl: document.getElementById('cardBgCenter'),
+      nameEl: document.getElementById('cardNameCenter'), addrEl: document.getElementById('cardAddressCenter'),
+      priceEl: document.getElementById('cardPriceCenter'), reasonEl: document.getElementById('cardReasonCenter'),
+      confEl: document.getElementById('cardConfCenter'), btnEl: document.getElementById('detailBtnCenter') },
+];
+
+function fillCard(card, data) {
+    card.nameEl.textContent = data.scenic;
+    card.addrEl.textContent = data.address;
+    card.priceEl.textContent = data.price ? `¥${data.price}` : '--';
+    card.reasonEl.textContent = data.reason;
+    card.confEl.textContent = `匹配度 ${(data.confidence * 100).toFixed(1)}%`;
+    if (data.image) card.bgEl.style.backgroundImage = `url(${data.image})`;
+    if (card.btnEl) card.btnEl.href = `/scenic/${encodeURIComponent(data.scenic)}`;
+}
+
+// 重置卡片——全部回到初始状态（下方、放大、透明）
+function resetCards() {
+    [cardLeft, cardRight, cardCenter].forEach(card => {
+        card.className = 'result-card';
+        card.style.transform = '';
+        card.style.opacity = '';
+        card.style.zIndex = '';
+    });
+}
+
+// 动画序列
+function animateResults(results) {
+    resetCards();
+
+    // 显示 overlay 和容器
+    resultsOverlay.classList.add('active');
+    setTimeout(() => { resultsContainer.classList.add('active'); }, 100);
+
+    const top3 = results.slice(0, 3);
+    const rankMap = {};
+    top3.forEach(r => { rankMap[r.rank] = r; });
+
+    // ---- #3 弹出 → 移左 ----
+    setTimeout(() => {
+        const data = rankMap[3] || top3[2];
+        fillCard(cardDefs[0], data);
+        const el = cardLeft;
+        el.className = 'result-card';
+        void el.offsetWidth;
+        el.classList.add('pop-up');
+
+        // 弹出动画结束后，滑向左侧
+        setTimeout(() => {
+            el.className = 'result-card';
+            void el.offsetWidth;
+            el.classList.add('slide-left');
+        }, 1300);
+    }, 300);
+
+    // ---- #2 弹出 → 移右 ----
+    setTimeout(() => {
+        const data = rankMap[2] || top3[1];
+        fillCard(cardDefs[1], data);
+        const el = cardRight;
+        el.className = 'result-card';
+        void el.offsetWidth;
+        el.classList.add('pop-up');
+
+        setTimeout(() => {
+            el.className = 'result-card';
+            void el.offsetWidth;
+            el.classList.add('slide-right');
+        }, 1300);
+    }, 1800);
+
+    // ---- #1 弹出 → 居中 ----
+    setTimeout(() => {
+        const data = rankMap[1] || top3[0];
+        fillCard(cardDefs[2], data);
+        const el = cardCenter;
+        el.className = 'result-card';
+        void el.offsetWidth;
+        el.classList.add('center-final');
+    }, 3300);
+}
+
+// 点击搜索
+searchBtn.addEventListener('click', async () => {
+    const text = searchInput.value.trim();
+    if (!text) {
+        searchInput.focus();
+        searchBox.style.borderColor = 'rgba(255,100,100,0.4)';
+        setTimeout(() => { searchBox.style.borderColor = ''; }, 1500);
+        return;
+    }
+
+    try {
+        const resp = await fetch('/api/recommend', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, top_k: 5 })
+        });
+        const data = await resp.json();
+        if (data.error) { alert(data.error); return; }
+        animateResults(data.results);
+    } catch (err) {
+        console.error('推荐请求失败:', err);
+        alert('推荐服务暂时不可用，请稍后重试');
+    }
+});
+
+searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchBtn.click(); });
+
+// 关闭结果
+function closeResults() {
+    resultsContainer.classList.remove('active');
+    resultsOverlay.classList.remove('active');
+    resetCards();
+}
+closeBtn.addEventListener('click', closeResults);
+resultsOverlay.addEventListener('click', (e) => { if (e.target === resultsOverlay) closeResults(); });
+</script>
+
+</body>
+</html>

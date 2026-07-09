@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+venv/
+.venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 数据文件（大文件）
+*.xlsx
+*.npy
+
+# 模型文件（大文件，约400MB）
+*.pth
+*.pt
+*.pkl
+*.joblib
+
+# 结果文件
+results/
+!results/.gitkeep
+
+# 日志
+*.log
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 缓存
+.claude/
+# BERT模型大文件
+bert-base-chinese/pytorch_model.bin
+
+# 数据文件
+data/preprocessed_data.csv
+data/processed/*.csv
+data/sampled_3000.csv
+data/raw.zip
+data/raw (2).zip
+results/*.npy
+
+# LLM相关（本次项目不需要）
+src/llm_enhance/
+config_llm.py
+src/models/mafscn_llm.py
+src/train_llm.py
+src/train_llm_enhanced.py
+src/test/
+
+# 总结报告（不需要提交）
+总结报告.docx
+# LLM相关（本次项目不需要）
+src/test/
+config_llm.py
+
+# 临时工具
+ngrok.exe
+
+# 文档（不提交代码仓库）
+*.docx
+*.doc
+*.pdf

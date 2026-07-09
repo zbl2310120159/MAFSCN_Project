@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ info.name }} - MAFSCN 景区详情</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/detail.css') }}">
+</head>
+<body>
+
+<div class="detail-page">
+    <!-- 顶部导航 -->
+    <div class="detail-nav">
+        <a href="javascript:history.back()" class="back-btn">← 返回</a>
+        <span class="nav-title">景区详情</span>
+    </div>
+
+    <div class="detail-body">
+        <!-- 景区名称 -->
+        <h1 class="detail-name">{{ info.name }}</h1>
+
+        <!-- 地址 -->
+        <div class="detail-address">📍 {{ info.address }}</div>
+
+        <!-- 图片 -->
+        <div class="detail-images">
+            {% if info.image1 %}
+            <img class="detail-img" src="{{ info.image1 }}" alt="{{ info.name }}图1">
+            {% endif %}
+            {% if info.image2 %}
+            <img class="detail-img" src="{{ info.image2 }}" alt="{{ info.name }}图2">
+            {% endif %}
+        </div>
+
+        <!-- 门票价格 -->
+        <div class="detail-section">
+            <h3 class="section-title">🎫 门票价格</h3>
+            <p class="section-text">¥{{ info.price }}</p>
+        </div>
+
+        <!-- 景区介绍 -->
+        <div class="detail-section">
+            <h3 class="section-title">📖 景区介绍</h3>
+            <p class="section-text">{{ info.intro or '暂无介绍' }}</p>
+        </div>
+
+        <!-- 开放时间 -->
+        <div class="detail-section">
+            <h3 class="section-title">🕐 开放时间</h3>
+            <p class="section-text">{{ info.hours or '暂无信息' }}</p>
+        </div>
+
+        <!-- 优待政策 -->
+        <div class="detail-section">
+            <h3 class="section-title">🎫 优待政策</h3>
+            <p class="section-text">{{ info.policy or '暂无信息' }}</p>
+        </div>
+
+        <!-- 官方电话 -->
+        <div class="detail-section">
+            <h3 class="section-title">📞 官方电话</h3>
+            <p class="section-text">{{ info.phone or '暂无信息' }}</p>
+        </div>
+
+        <!-- 返回按钮 -->
+        <a href="javascript:history.back()" class="back-bottom-btn">← 返回继续探索</a>
+    </div>
+</div>
+
+</body>
+</html>
